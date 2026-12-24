@@ -554,6 +554,22 @@ class Test_SCF_Internal_Post_Type_Abilities extends BaseTestCase {
 	}
 
 	/**
+	 * Test list_callback returns a list even when the filter drops the first item.
+	 */
+	public function test_list_taxonomies_callback_returns_list_when_filter_drops_items() {
+		$this->inject_mock_instance(
+			array(
+				'get_posts'    => array(),
+				'filter_posts' => array( 1 => array( 'key' => 'taxonomy_active' ) ),
+			)
+		);
+
+		$result = $this->abilities->list_callback( array( 'filter' => array( 'active' => true ) ) );
+
+		$this->assertSame( '[{"key":"taxonomy_active"}]', wp_json_encode( $result ) );
+	}
+
+	/**
 	 * Test get_callback returns WP_Error with not_found code and 404 status for non-existent entity
 	 */
 	public function test_get_taxonomy_callback_not_found() {

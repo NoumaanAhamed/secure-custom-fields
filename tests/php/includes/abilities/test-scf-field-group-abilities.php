@@ -276,6 +276,33 @@ class Test_SCF_Field_Group_Abilities extends BaseTestCase {
 	}
 
 	/**
+	 * Test list_callback returns a list even when the filter drops the first item.
+	 */
+	public function test_list_callback_returns_list_when_filter_drops_items() {
+		global $acf_instances;
+
+		$store             = acf_get_store( 'internal-post-types' );
+		$class_name        = $store->get( 'acf-field-group' );
+		$original_instance = $acf_instances[ $class_name ] ?? null;
+
+		$mock_instance = $this->createMock( ACF_Field_Group::class );
+		$mock_instance->method( 'get_posts' )->willReturn( array() );
+		$mock_instance->method( 'filter_posts' )->willReturn( array( 1 => array( 'key' => 'group_active' ) ) );
+
+		$acf_instances[ $class_name ] = $mock_instance;
+
+		try {
+			$result = $this->abilities->list_callback( array( 'filter' => array( 'active' => true ) ) );
+
+			$this->assertSame( '[{"key":"group_active"}]', wp_json_encode( $result ) );
+		} finally {
+			if ( $original_instance ) {
+				$acf_instances[ $class_name ] = $original_instance;
+			}
+		}
+	}
+
+	/**
 	 * Test list_callback tolerates a non-array filter (REST may pass empty string)
 	 */
 	public function test_list_callback_with_non_array_filter() {
